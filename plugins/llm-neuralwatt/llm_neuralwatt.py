@@ -81,20 +81,20 @@ def fetch_models(api_key: str) -> dict[str, str]:
     return models
 
 
+_SI_PREFIXES = ((1_000_000, "M"), (1_000, "k"), (1, ""), (0.001, "m"), (0.000001, "u"))
+
+
 def format_scaled(value: float, unit: str) -> str:
     """Format a value with auto-scaled SI prefix."""
-    if value >= 1_000_000:
-        return f"{value / 1_000_000:.2f}M{unit}"
-    elif value >= 1_000:
-        return f"{value / 1_000:.2f}k{unit}"
-    elif value >= 1:
-        return f"{value:.2f}{unit}"
-    elif value >= 0.001:
-        return f"{value * 1_000:.2f}m{unit}"
-    elif value >= 0.000001:
-        return f"{value * 1_000_000:.2f}u{unit}"
-    else:
-        return f"0{unit}"
+    for i, (scale, prefix) in enumerate(_SI_PREFIXES):
+        if value >= scale:
+            text = f"{value / scale:.2f}"
+            # Rounding can reach 1000 (e.g. 999.999 -> "1000.00"); use the next prefix up.
+            if text == "1000.00" and i > 0:
+                scale, prefix = _SI_PREFIXES[i - 1]
+                text = f"{value / scale:.2f}"
+            return f"{text}{prefix}{unit}"
+    return f"0{unit}"
 
 
 def print_stats(energy: dict, perf: dict) -> None:
