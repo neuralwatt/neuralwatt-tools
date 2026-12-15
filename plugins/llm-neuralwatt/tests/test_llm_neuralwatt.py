@@ -47,6 +47,24 @@ def test_format_scaled(value, unit, expected):
     assert format_scaled(value, unit) == expected
 
 
+@pytest.mark.parametrize(
+    "value,unit,expected",
+    [
+        # Rounding to 2 decimals must roll over to the next prefix, not print "1000.00"
+        (999.999, "J", "1.00kJ"),
+        (999_999, "J", "1.00MJ"),
+        (0.999999, "J", "1.00J"),
+        (0.000999999, "J", "1.00mJ"),
+        (999_999_999, "J", "1000.00MJ"),  # largest prefix: nowhere to roll over to
+        # Just below the rollover threshold stays in the lower prefix
+        (999.994, "J", "999.99J"),
+        (999_994, "J", "999.99kJ"),
+    ],
+)
+def test_format_scaled_rounding_rollover(value, unit, expected):
+    assert format_scaled(value, unit) == expected
+
+
 # --- Unit tests for print_stats ---
 
 
